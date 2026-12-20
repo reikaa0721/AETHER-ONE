@@ -1,1 +1,1 @@
-{"framework":null,"outputDirectory":"public","headers":[{"source":"/AETHER-ONE.mp4","headers":[{"key":"Content-Type","value":"video/mp4"}]},{"source":"/zh-Hans.vtt","headers":[{"key":"Content-Type","value":"text/vtt; charset=utf-8"}]}]}
+{"framework":null,"buildCommand":"bash publish.sh","outputDirectory":"public","headers":[{"source":"/AETHER-ONE.mp4","headers":[{"key":"Content-Type","value":"video/mp4"}]},{"source":"/zh-Hans.vtt","headers":[{"key":"Content-Type","value":"text/vtt; charset=utf-8"}]}]}

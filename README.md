@@ -49,3 +49,7 @@ film.py is the master clock. planet.cpp projects and shades the Earth maps into 
 * [Solar System Scope](https://www.solarsystemscope.com/textures/) 8K Earth day, night and cloud maps, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The maps are projected, layered, recolored and relit in the film. [Day](https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg) · [Night](https://www.solarsystemscope.com/textures/download/8k_earth_nightmap.jpg) · [Clouds](https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg).
 * [Inter](https://github.com/google/fonts/tree/main/ofl/inter) by the Inter Project Authors, SIL Open Font License 1.1. See assets/OFL.txt. The headrest marking uses the system DejaVu Sans font.
 * Workflow reference [PriceMemo tutorial](https://ai.pricememo.cn/skills/gpt-6-3-astra-codex-video-tutorial). No reference video or audio was incorporated.
+
+## Playback without rendering
+
+Run `bash publish.sh` to reassemble and verify the exact screening master from the binary parts in master/. Then run `python -m http.server 3000 --directory public` to watch the film locally. The Vercel build runs the same checksum-verified assembly. Reassembly replaces a local render in public/, so copy any changes you want to keep first.
