@@ -1,7 +1,10 @@
+import {installCinema} from './cinema.js'
+import {installSeats} from './seats.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const el=id=>document.getElementById(id)
 const say=(id,t)=>el(id).textContent=t
-let zh=localStorage.getItem('lang')==='zh'
+let zh=navigator.language.startsWith('zh')
+try{zh=(localStorage.getItem('lang')??(zh?'zh':'en'))==='zh'}catch{}
 const tr=(en,cn)=>zh?cn:en
 const low=matchMedia('(prefers-reduced-motion: reduce)').matches
 const links=all('nav a'), header=$('header'), hero=el('overview')
@@ -28,6 +31,9 @@ function show(i){
  say('num','0'+(shot+1))
  $('.counter').style.setProperty('--n',shot*100+'%')
  say('place',tr(...names[shot]))
+ const action=$('.actions a')
+ action.href=['#engineering','#journey','#operations'][shot]
+ action.querySelector('span').textContent=tr(...[['Explore system','探索系统'],['Ride along','体验上行'],['Departures','查看班次']][shot])
 }
 el('prev').onclick=()=>show(shot-1);el('next').onclick=()=>show(shot+1)
 let swipe
@@ -61,7 +67,7 @@ if(!low){
 }
 const bed=el('bed'),cinema=el('cinema'),video=$('video')
 bed.volume=.46
-let sound=false,original=false
+let sound=false
 function soundLabel(){
  el('sound').setAttribute('aria-pressed',sound)
  el('sound').setAttribute('aria-label',tr('Ambient music','环境音乐'))
@@ -79,34 +85,9 @@ all('dialog').forEach(d=>{
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})
 })
 el('credits').onclick=()=>el('about').showModal()
-function cutTitle(){
- say('switchCut',original?tr('Play director’s cut','切换到导演版'):tr('Play original','切换到原版'))
- say('cutName',original?tr('Original','原版'):tr('Director’s cut','导演版'))
- el('download').href=video.src
-}
-function play(at=0){
- bed.pause()
- video.currentTime=at
- video.textTracks[0].mode=zh?'showing':'disabled'
- video.play().catch(()=>{})
-}
-all('.watch').forEach(btn=>btn.onclick=()=>{
- original=false
- if(!video.src.endsWith('Director.mp4'))video.src='/Director.mp4'
- cutTitle();cinema.showModal();play()
-})
-el('switchCut').onclick=()=>{
- const at=video.ended?0:video.currentTime
- original=!original;video.src=original?'/AETHER-ONE.mp4':'/Director.mp4'
- cutTitle();play(at)
-}
-const chapters=all('.chapters button')
-chapters.forEach(b=>b.onclick=()=>{video.currentTime=Number(b.dataset.t);video.play().catch(()=>{})})
-video.ontimeupdate=()=>{
- const i=chapters.findLastIndex(b=>+b.dataset.t<=video.currentTime)
- chapters.forEach((b,j)=>b.classList.toggle('current',i===j))
-}
-cinema.onclose=()=>{video.pause();if(sound)bed.play().catch(()=>{sound=false;soundLabel()})}
+const cutTitle=installCinema({tr,bed,video,cinema,el,all,resume(){
+ if(sound)bed.play().catch(()=>{sound=false;soundLabel()})
+}})
 const specs=[
  ['35,786 km','Geostationary altitude above the equator.','赤道上方的地球静止轨道高度。'],
  ['155 m','The outer diameter of the passenger transfer ring.','旅客换乘环舱的外径。'],
@@ -141,12 +122,38 @@ new IntersectionObserver(async ([entry],o)=>{
 },{rootMargin:'400px'}).observe(el('engineering'))
 const stops=[
  [['Day 01 · PZ0','第 1 天 · PZ0'],['Pacific Zero','太平洋零号港'],['Board at sea level. The floating port holds the tether on the equator as your cabin begins to rise.','从海面登舱。浮式港口将缆带锚定在赤道上，客舱沿着缆带缓缓上升。']],
- [['Day 03 · In transit','第 3 天 · 途中'],['A window seat','靠窗座位'],['Slide through 144 hours from seat 04A.','坐在 04A 座，拖动时间轴，体验 144 小时的旅程。']],
+ [['Day 03 · In transit','第 3 天 · 途中'],['A window seat','靠窗座位'],['Play the six-day time lapse or drag to explore.','播放六天的延时旅程，或拖动时间轴自由探索。']],
  [['Day 07 · GEO','第 7 天 · GEO'],['Meridian Station','子午线站'],['After 144 hours, step into the transfer ring. The port you left is still directly below you.','经过 144 小时，步入换乘环舱。出发时的港口依然在正下方。']]]
 const ride=el('ride')
+let renderEarth,loadingEarth=false,frame=0
+const run=el('runTrip')
+function labelRun(){
+ const label=frame?tr('Pause ascent','暂停上行'):tr('Play ascent','播放上行')
+ run.title=label;run.setAttribute('aria-label',label)
+ run.classList.toggle('running',!!frame)
+}
+function pause(){
+ cancelAnimationFrame(frame);frame=0;labelRun()
+}
+function playTrip(){
+ if(frame)return pause()
+ const initial=+ride.value>=144?0:+ride.value,start=performance.now()
+ function step(now){
+  const t=Math.min(144,initial+(now-start)*.006)
+  if(+ride.value!==Math.round(t*4)/4){ride.value=t;move()}
+  if(t>=144)return pause()
+  frame=requestAnimationFrame(step)
+ }
+ frame=requestAnimationFrame(step);labelRun()
+}
+run.onclick=playTrip
+el('boardRide').onclick=()=>{ride.value=0;journey(1);playTrip();run.focus({preventScroll:true})}
+new IntersectionObserver(([e])=>{if(!e.isIntersecting)pause()}).observe(el('trip'))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 function move(){
  const t=Number(ride.value),v=35786/141
  const km=t<3?v*t*t/6:t>141?35786-v*(144-t)**2/6:v*(t-1.5)
+ renderEarth?.(t,km)
  const p=t/144,zoom=2.45/(1+km/6740)+.12
  const alt=Math.round(km).toLocaleString('en-US')
  say('reading',t+' h   /   '+alt+' km')
@@ -154,16 +161,25 @@ function move(){
  ride.setAttribute('aria-valuetext',el('reading').textContent)
  el('planet').style.transform='translate(10%,'+(17*(1-p)**4)+'%) rotate('+(-19+18*p)+'deg) scale('+zoom+')'
 }
-ride.oninput=move
+ride.oninput=()=>{pause();move()}
 let stop=0
 function journey(i){
  stop=i;select(all('.stops button'),i)
  el('scrubber').hidden=i!==1
  all('figure').forEach((f,j)=>f.hidden=i!==j)
  ;['day','tripTitle','tripDetail'].forEach((id,j)=>say(id,tr(...stops[i][j])))
- if(i===1)move()
+ el('boardRide').hidden=i!==0
+ if(i!==1)pause()
+ else{
+  labelRun();move()
+  if(!loadingEarth){
+   loadingEarth=true
+   import('./globe.js').then(m=>m.globe(el('window'))).then(render=>{renderEarth=render;move()}).catch(()=>{})
+  }
+ }
 }
 all('.stops button').forEach((b,i)=>b.onclick=()=>journey(i))
+$('.actions a').onclick=()=>{if(shot===1)journey(1)}
 const booking=el('booking'),form=$('form'),flight=el('flight')
 let board,updated,objectURL,loading
 const date=t=>new Date(t).toLocaleDateString(zh?'zh-CN':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
@@ -213,6 +229,7 @@ for(let i=1;i<=12;i++)for(let l of 'ABCD'){
  const seat=String(i).padStart(2,'0')+l
  el('seat').add(new Option(seat,seat,false,seat==='04A'))
 }
+const seatLabels=installSeats({tr,el})
 async function issue(id){
  form.hidden=false;el('issued').hidden=true;say('error','')
  if(!booking.open)booking.showModal()
@@ -249,8 +266,8 @@ function language(){
  document.documentElement.lang=zh?'zh-Hans':'en'
  strings.forEach(([n,en])=>n.textContent=tr(en,n.dataset.cn))
  $('#locale span').textContent=tr('EN','中')
- soundLabel();show(shot);journey(stop);component(part);separate(expanded);cutTitle();fill()
+ seatLabels();soundLabel();show(shot);journey(stop);component(part);separate(expanded);cutTitle();fill()
 }
-el('locale').onclick=()=>{zh=!zh;localStorage.setItem('lang',zh?'zh':'en');language()}
+el('locale').onclick=()=>{zh=!zh;try{localStorage.setItem('lang',zh?'zh':'en')}catch{}language()}
 language();refresh();setInterval(tick,1000);setInterval(()=>{if(!document.hidden)refresh()},60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})

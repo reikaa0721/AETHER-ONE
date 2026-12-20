@@ -1,0 +1,49 @@
+#booking:has(form:not([hidden])){width:min(94%,885px)}
+#booking{overscroll-behavior:contain}
+#booking form{min-width:0}
+#booking #error:empty{display:none}
+#booking #flight{max-width:100%}
+.seatMap{align-self:start;min-width:0;border:var(--thin);border-radius:14px;background:radial-gradient(ellipse at 50% 04%,#1c2e483d,transparent 75%),#060b12}
+.seatMap summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;padding:16px;list-style:none;color:#ceddf1}
+.seatMap summary::-webkit-details-marker{display:none}
+.seatMap strong{margin-left:auto;font-weight:520;color:var(--sky);font-variant-numeric:tabular-nums}
+.seatMap summary::after{content:'';display:block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 1px 0 2px}
+.seatMap[open] summary::after{transform:rotate(225deg);margin-top:3px}
+.seatCabin{padding:0 16px 14px}
+.seatLayout{display:grid;grid-template-columns:1fr 1fr 32px 1fr 1fr;max-width:254px;align-items:center;justify-items:stretch;margin:auto;padding:12px 10px;border:1px solid #364960;border-radius:20px;background:linear-gradient(90deg,#22354b69,transparent 12%,transparent 88%,#22354b69)}
+.seatLayout>span{color:#9aacbf;font:11px ui-monospace,monospace;text-align:center;letter-spacing:.02em}
+.seatLayout label{display:grid;position:relative;cursor:pointer;text-align:center;height:32px;place-content:stretch}
+.seatLayout input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer;z-index:1}
+.seatLayout label>span{display:grid;place-items:center;background:#182333;color:#baccdf;font-size:12px;font-weight:520;margin:3px;border:1px solid #3c4d61;border-bottom-width:3px;border-radius:8px 8px 5px 5px;transition:background .15s,color .15s,border-color .15s}
+.seatLayout label:hover span{background:#2a405a;border-color:#8eafcf;color:white}
+.seatLayout label:has(input:checked)>span{background:#d1e9ff;color:#071d36;border-color:#90c4fc;box-shadow:0 0 14px #669aff40}
+.seatLayout input:focus-visible+span{outline:2px solid white;outline-offset:1px}
+.seatLayout label:nth-child(5n+1)::before,.seatLayout label:nth-child(5n)::before{content:'';position:absolute;width:2px;background:#7ab1e9;border-radius:2px;top:27%;bottom:27%;left:-11px}
+.seatLayout label:nth-child(5n)::before{left:auto;right:-11px}
+.seatKey{color:var(--mist);white-space:pre;text-align:center;font-size:12px;margin-top:12px}
+#issued .filmTools{gap:14px}
+#issued #save,#issued #savePng{height:44px;padding:0 16px;border-radius:99px;font-size:14px}
+#issued #save{margin-left:auto;color:inherit;border:var(--thin);background:none}
+#issued #save:hover{background:#ffffff15}
+#issued #savePng{margin:0;background:white;color:#07101d;font-weight:520}
+#issued #savePng:hover{background:#cbe5ff}
+@media(min-width:800px){
+  #booking form{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,38%);grid-template-rows:repeat(5,max-content) 1fr auto;column-gap:36px}
+  #booking form>*{grid-column:1}
+  #booking form .seatMap{grid-column:2;grid-row:1/8}
+  #booking form .solid{align-self:end}
+  #booking form p{margin-bottom:30px}
+  #booking form .note{margin-top:8px}
+}
+@media(max-width:799px){
+  #booking:has(form:not([hidden])){width:min(94%,570px)}
+  .seatMap{margin-bottom:16px}
+  .seatLayout label{height:36px}
+  #booking .note{font-size:12px}
+  #booking input:not([type=radio]),#booking select{font-size:16px}
+}
+@media(max-width:530px){
+  #issued .filmTools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #issued #another{grid-column:1/-1;grid-row:2;height:40px}
+  #issued #save,#issued #savePng{margin:0;font-size:12px;padding:0 4px}
+}
