@@ -75,7 +75,18 @@ def studio(w,h):
 def brand(a,t,end):
  o=s(t/.52)
  if end:
-  logo(a,960,316-18*ease(t),116,tuple(int(q*o) for q in white))
+  # A final reflection travels across the three titanium brand facets.
+  logo(a,960,316-18*ease(t),116+54*(1-ease(t/.82)),tuple(int(q*o) for q in white))
+  if t<1.9:
+   k=a.shape[1]/1920
+   emblem=a[round(201*k):round(402*k),round(821*k):round(1099*k)]
+   yy,xx=np.ogrid[201:402:complex(0,emblem.shape[0]),821:1099:complex(0,emblem.shape[1])]
+   offset=(xx-960+.41*(yy-300)-168*(t-.81))/35
+   roll=.53+.47*s((t-.63)/.88)
+   sheen=np.clip(roll+.67*np.exp(-offset**2),0.,1.2)
+   emblem[:]=np.minimum(255,emblem*np.stack([sheen,sheen**.87,sheen**.57],2))
+   flare(a,960+116*(t-.81),307,.34*exp(-((t-.81)/.30)**2),size=205)
+
   txt(a,'AETHER ONE',960,548-18*ease(t),113,515,o,white,17,.5)
   txt(a,'Space is now a destination.',960,644-25*ease(t-.55),46,360,s((t-.6)/.72),(198,209,221),0,.5)
   txt(a,'2078     /     A FICTIONAL ENGINEERING CONCEPT',960,969,19,480,s((t-1.3)/.5),(145,159,178),3,.5)
@@ -85,3 +96,65 @@ def brand(a,t,end):
   txt(a,'THE FIRST COMMERCIAL SPACE ELEVATOR',960,663-18*ease(t-.16),26,440,s((t-.16)/.46),ice,5,.5)
   flare(a,200+1740*ease(t/2.5),562,.51*s((1.6-t)),size=480)
   if t>1.76:cv.convertScaleAbs(a,a,alpha=s((2-t)/.24))
+
+def braid_section(a,t):
+ # One core, eight outer yarns; ten wound groups around each center.
+ fade=s((t-.55)/.48)*s((3.77-t)/.49)
+ if fade<=0:return
+ b=np.zeros_like(a)
+ center=np.array([349.,781.])
+ z=1+.26*(1-ease((t-.51)/1.53))
+ angle=(t+s(t/4)*4)*.6375
+ radius=76*z
+ th=np.linspace(-pi/2,pi*1.5,167)
+ for i in range(9):
+  if i==8: c=center;r=44.
+  else:
+   ang=angle+pi*i/4
+   c=center+radius*np.array([sin(ang),-cos(ang)])
+   r=27.
+  m=s((t-.52-.045*i)/.63)
+  if m:
+   arcs=np.stack([np.cos(th),np.sin(th)],axis=1)
+   line(b,(c+r*arcs)[:int(len(th)*m)],(130,173,202),2,False)
+   for j in range(11):
+    off=j*pi/5-angle*.46+1.14*i
+    p=c if j==10 else c+r*.70*np.array([sin(off),-cos(off)])
+    dot(b,*p,r*(.27 if j==10 else .168)*m,ice if i==8 else (99,142,180))
+ # Two horizontal guides to the projected section.
+ d=ease((t-1.37)/.72)
+ if d:
+  col=(103,157,199)
+  x,y=center
+  line(b,[(x+130,y),(x+130+115*d,y)],col,2)
+  for xo in (-130,130):
+   dot(b,x+xo,y,2.4,col)
+  line(b,[(x-130,y),(x-130-83*d,y)],col,2)
+ cv.addWeighted(a,1,b,fade*.97,0,a)
+ txt(a,'8 + 1',618,781,46,445,fade*d,white)
+ txt(a,'YARN LAYOUT',620,821,19,550,fade*d,ice,3)
+
+def drive_guide(a,t,points):
+ # Draw each leader on the half beat, retract before the shell locks.
+ b=np.zeros_like(a)
+ q=s((3.38-t)/.34)
+ if q<=0:return
+ for i,(x,y) in enumerate(points):
+  u=t-.72-.52*i
+  if u<=0: continue
+  grow=ease(u/.58)*q
+  cap='TRACTION ROLLER' if not i else 'PRESSURE CABIN'
+  elbow=np.array([x-36,74.]) if not i else np.array([x-159,y+134])
+  pos=np.array([x,y])
+  vec=elbow-pos;length=np.linalg.norm(vec)
+  first=pos+vec*17/length
+  tip=np.array([485,elbow[1]])
+  path=[first,first+min(1.,grow*3)*(elbow-first)]
+  if grow>1/3:path.append(elbow+(tip-elbow)*(grow*1.5-.5))
+  line(b,path,(156,212,243),2)
+  dot(b,x,y,5.4*grow)
+  ang=np.linspace(0,2*pi*grow,51)
+  line(b,pos+16*np.stack([np.cos(ang),np.sin(ang)],1),ice,2)
+  flare(b,x,y,.7*s(1-u/.51),size=195,streak=False)
+  txt(a,cap,461,elbow[1]+8,22,530,q*s((u-.18)/.29),white,3,1)
+ cv.addWeighted(a,1,b,.87*q,0,a)

@@ -7,13 +7,27 @@ def system(u,w,h):
  def xy(q):
   return m@np.array([212+q*.935,836-q*.354,1])
  origin=xy(96);tip=xy(1601);orb=xy(635)
+ # Geostationary radius projected in the plane of the equator.
+ theta=np.linspace(-pi,pi,811)
+ orbit=np.stack([212+635*np.cos(theta),836+635*np.sin(theta),theta*0+1],1)@m.T
+ line(a,orbit,(52,91,126),2)
+ for phase in (-1.21,-.94,.08):
+  x,y=m@np.array([212+635*cos(phase),836+635*sin(phase),1])
+  dot(a,x,y,2.5,(129,183,215))
+  flare(a,x,y,.5,size=88,streak=False)
+ for value,col,spacing in [(635,ice,11),(1601,(191,217,246),6)]:
+  center=xy(value)
+  th=np.linspace(0,2*pi,145)
+  for d in (-1,1):
+   curve=center+np.stack([np.cos(th)*3,np.sin(th)*spacing*2.45],1)@np.array([[.935,-.354],[.354,.935]])@m[:,:2].T + d*(xy(3)-xy(0))
+   line(a,curve,col,1,True)
  line(a,[origin,tip],(165,201,240),2)
  for v in [96,635,1601]:
   dot(a,*xy(v),5 if v==635 else 3)
   flare(a,*xy(v),.9,size=125)
  for v,caption in [(635,'GEO  /  35,786 KM'),(1601,'COUNTERWEIGHT')]:
   x,y=xy(v)
-  txt(a,caption,x-28,y-26,26,485,s((u-.29)/.31),ice,3,1)
+  txt(a,caption,x-36,y-29,26,485,s((u-.29)/.31),ice,3,1)
  for i in range(4):
   pos=xy(96+539*((u*.49*(-1)**i+i*.25)%1))
   dot(a,*pos,2.4);flare(a,*pos,.94,size=75,streak=False)
@@ -112,17 +126,36 @@ def graphics(t,w,h):
    line(a,[(x,366),(x+34,366)],ice if alt>i*2982 else (38,48,58),3)
  elif t<39:
   u=t-36
-  a=studio(w,h).copy()
-  for j in range(3):
-   R=[450,476,502][j]*(1+.55*(1-ease(u/1.41))-.25*s((u-2.56)/.65))
-   for i in range(144):
-    th=pi*(i/72+.125*u*(-1)**j)
-    amp=.5+.5*cos(th-u*2.7+j*.57)
-    col=tuple(int(v*(.21+amp**3*.75)) for v in ice)
-    line(a,[(960+r*sin(th),540+r*cos(th)) for r in [R,R-(44 if i%6==0 and j==0 else 14)]],col,3)
-   flare(a,960+R*sin(2.7*u-j*.57),540+R*cos(2.7*u-j*.57),.7,size=210)
+  # Condense a complete service day into one solar revolution.
+  extent=1+.65*(1-ease(u/1.53))-.29*s((u-2.55)/.58)
+  angle=2*pi*(u/3)
+  globe=plate(960,540,391,84,32,0,1,-.96,1.17)
+  rot=cv.getRotationMatrix2D((1440,810),-u*120,extent)
+  rot[:,2]-=[480,270]
+  a=cv.warpAffine(globe,rot*(w/1920),(w,h),borderMode=cv.BORDER_REFLECT_101)
+  cv.convertScaleAbs(a,a,alpha=.83)
+  polar=lambda th,r:[960+r*extent*sin(th),540-r*extent*cos(th)]
+  for i in range(144):
+   theta=2*pi*i/144
+   power=.5+.5*cos(theta-angle)
+   bright=.28+.72*power**5
+   col=tuple(int(x*bright) for x in ice)
+   long=i%6==0
+   line(a,[polar(theta,432),polar(theta,466 if long else 447)],col,4 if long else 2)
+  for delta in [0,pi]:
+   phi=angle+delta
+   end=polar(phi,417)
+   trail=np.linspace(phi-1.75,phi,145)
+   for i,t0 in enumerate(trail[:-1]):
+    col=tuple(int(x*(i/144)**2) for x in (white if delta==0 else ice))
+    line(a,[polar(t0,417),polar(trail[i+1],417)],col,3)
+   dot(a,*end,5)
+   flare(a,*end,.97,size=265)
+  for i in range(0,24,6):
+   x,y=polar(pi*i/12,498)
+   txt(a,'%02d'%i,x,y+9,26,420,s((u-.28)/.32)*s((3.-u)/.28),ice,2,.5)
   txt(a,'24/7',960,586+72*(1-ease(u/.79)),242,475,s(u/.32),white,0,.5)
-  txt(a,'ROUND-THE-CLOCK SERVICE',960,691,28,450,s((u-.28)/.46),ice,4,.5)
+  txt(a,'ROUND-THE-CLOCK SERVICE',960,691,27,470,s((u-.28)/.46),ice,4,.5)
  elif t<46:
   u=t-42
   a=earth(w,h,(465,1120,795,-100,-39,.4,.4,-.8,1.32),0,0,1,0)

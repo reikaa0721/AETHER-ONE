@@ -21,10 +21,14 @@ def frame(t,w,h):
   brand(a,t-16,False)
  elif t<22:
   a=model('fiber',t,w,h)
+  braid_section(a,t-18)
   label(a,t-18,4,'01    /    TETHER','Woven carbon.','Nanotube composite ribbon.')
  elif t<26:
   a=studio(w,h).copy()
-  over(a,model('climb',t,w,h))
+  import climb
+  markers=[]
+  over(a,np.ascontiguousarray(climb.frame(t,w,h,markers)))
+  drive_guide(a,t-22,markers)
   label(a,t-22,4,'02    /    CLIMBER','Twin traction.','Independent drive modules.')
  elif t<29:
   a=model('anchor',t,w,h)

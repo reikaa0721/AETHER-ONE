@@ -345,7 +345,7 @@ def init(w,h):
     ctx.enable(gl.DEPTH_TEST|gl.CULL_FACE)
     return ctx,prog,mask,main,depth,drive,drivedepth,shadow,fbo,img
 
-def frame(t,w,h):
+def frame(t,w,h,anchors=None):
     ctx,prog,mask,main,depth,drive,drivedepth,shadow,fbo,img=init(w,h)
     ctx.__enter__()
     blast=0
@@ -400,6 +400,12 @@ def frame(t,w,h):
     eye,view=camera(target,yaw,elev,dist,tilt)
     near,far=.1,140
     proj=np.array([[focal*h/w,0,1-2*xcenter,0],[0,focal,0,0],[0,0,-(far+near)/(far-near),-2*far*near/(far-near)],[0,0,-1,0]])
+    if anchors is not None:
+        # Use the animated vertices of the exploded capsule, not static image positions.
+        for base,offset in [((-.366,1.667,.437),(-.241,0,.42)),((-1.20,-1.26,.53),(-1.10,0.,0.))]:
+            p=np.r_[np.array(base)+blast*np.array(offset),1]
+            q=proj@view@p
+            anchors.append((960*(1+q[0]/q[3]),540*(1-q[1]/q[3])))
     sun,light=camera(np.zeros(3),sunangle,sunslope,8.,0)
     lightvp=np.diag([.238,.238,-.0833333,1.])@light
     lightvp[2,3]-=8*.0833333

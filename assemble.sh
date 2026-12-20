@@ -11,5 +11,5 @@ ffmpeg -v error -y -f concat -safe 0 -i work/reel -i music/master.wav -i public/
  -map 0:v -map 1:a -map 2:s -c:v copy -c:a aac -ar 48000 -b:a 256k -c:s mov_text \
  -metadata:s:s:0 language=zho -metadata:s:s:0 handler_name='简体中文' -disposition:s:0 0 \
  -metadata title='AETHER ONE — 2078' -metadata comment='A fictional future engineering concept film. Original score: Blue Meridian.' \
- -movflags +faststart public/AETHER-ONE.mp4
-ffmpeg -v error -y -ss 14.42 -i public/AETHER-ONE.mp4 -frames:v 1 -q:v 2 public/poster.jpg
+ -movflags +faststart public/Director.mp4
+ffmpeg -v error -y -ss 14.42 -i public/Director.mp4 -frames:v 1 -q:v 2 public/poster.jpg
