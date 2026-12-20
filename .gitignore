@@ -1,0 +1,7 @@
+*.so
+*.log
+*.wav
+work/
+__pycache__/
+.venv/
+.vercel/
