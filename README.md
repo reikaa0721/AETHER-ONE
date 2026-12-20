@@ -34,7 +34,7 @@ pip install -r requirements.txt
 bash render.sh
 ```
 
-The job generates the original WAV from scratch, renders independent 60 fps sections, then muxes them with subtitles into public/AETHER-ONE.mp4. Intermediate files stay in work/. To inspect an edit, render a contact sheet or a specific shot.
+The job generates the original WAV from scratch, renders independent 60 fps sections, then muxes them with subtitles into public/Director.mp4. Intermediate files stay in work/. To inspect an edit, render a contact sheet or a specific shot.
 
 ```sh
 python film.py sheet preview.jpg 3 9 13 15 19 24 27 31 35 38 40 45 48 53 58 61 67 69 73
@@ -50,6 +50,30 @@ film.py is the master clock. planet.cpp projects and shades the Earth maps into 
 * [Inter](https://github.com/google/fonts/tree/main/ofl/inter) by the Inter Project Authors, SIL Open Font License 1.1. See assets/OFL.txt. The headrest marking uses the system DejaVu Sans font.
 * Workflow reference [PriceMemo tutorial](https://ai.pricememo.cn/skills/gpt-6-3-astra-codex-video-tutorial). No reference video or audio was incorporated.
 
-## Playback without rendering
+## Run the full experience
 
-Run `bash publish.sh` to reassemble and verify the exact screening master from the binary parts in master/. Then run `python -m http.server 3000 --directory public` to watch the film locally. The Vercel build runs the same checksum-verified assembly. Reassembly replaces a local render in public/, so copy any changes you want to keep first.
+The [AETHER site](https://aether-one-puce.vercel.app) is a bilingual exhibition set in 2078. It includes the original film, a director’s cut, a WebGL 2 station viewer, an interactive cabin window and a simulated service desk.
+
+Use Node.js 22 or 24 and Bash. No npm install or secret credentials are required.
+
+```sh
+bash publish.sh
+node --test tests/operations.test.js
+node lib/dev.js
+```
+
+Open http://127.0.0.1:3000. The assembly script reconstructs both screening masters from the binary parts in master/ and verifies their checksums. It overwrites any local copies of these two MP4s in public/.
+
+* The director’s cut is [Director.mp4](https://aether-one-puce.vercel.app/Director.mp4). It adds animated fiber cross sections, part tracking, a day and night dial, orbital geometry and a revised brand reveal. The Python sources on main render this cut.
+* The [original](https://aether-one-puce.vercel.app/AETHER-ONE.mp4) stays at the launch URL. Its renderer is preserved at commit d7e406b.
+* The films share a timeline and subtitle track. Open the player to switch versions at the current time, jump to a chapter or download the selected file.
+
+### Configuration
+
+See [Operations](lib/OPERATIONS.md) for GET /api/status, POST /api/pass and timetable settings. The SVG is generated on demand, with no booking database or actual seat allocations.
+
+Vercel serves public/ as static files plus functions from api/. The build command is bash publish.sh. For a manual deployment without a Git integration, include the API and library modules in the deployment source and materialize the static files and both sets of master parts from the same pinned commit before running the build.
+
+### Website assets
+
+Run `python artwork.py` and `python public/twin/export.py` from the root with the rendering dependencies installed to regenerate the artwork and station geometry. The sound toggle loops a 12-second faded passage from the score at 00:46. The website uses a Latin subset of Inter under the license in public/art/OFL.txt.

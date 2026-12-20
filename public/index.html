@@ -1,24 +1,99 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>AETHER ONE — Space is now a destination.</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AETHER ONE · 2078 年，人类第一座商业太空电梯。虚构未来工程概念宣传片。">
+<title>AETHER — Space is now a destination.</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explore AETHER ONE, a fictional space elevator linking the Pacific Ocean with geostationary orbit in 2078. Tour Meridian in 3D, watch the film and create a souvenir boarding pass.">
 <meta property="og:image" content="/poster.jpg">
-<style>
-*{box-sizing:border-box}body{background:#020306;color:#f4f7fb;font:14px/1.6 Arial,sans-serif;margin:0}main{width:min(92%,157vh,1720px);margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:24px 0}header{letter-spacing:.25em;font-size:16px}svg{width:34px;vertical-align:middle;margin-right:16px}small{font-size:12px;letter-spacing:.1em;color:#a3b0c1}video{display:block;width:100%;aspect-ratio:16/9;background:black}a{color:#d1e5ff;text-decoration:none;padding:12px 0;border-bottom:1px solid #5c718b}a:hover{color:white;border-color:white}nav{display:flex;gap:25px}em{font-size:clamp(18px,2vw,30px);font-style:normal;letter-spacing:-.04em}p{margin:5px 0;color:#93a2b7}video::cue{font-size:85%;color:white;background:rgba(0,0,0,.6)}@media(max-width:670px){header,footer{padding:20px 0}header small{font-size:10px}main{width:94%}nav{gap:20px}}
-</style>
+<meta name="theme-color" content="#03060b">
+<link rel="icon" href="/mark.svg"><link rel="preload" as="font" type="font/woff2" crossorigin href="/art/inter.woff2">
+<link rel="stylesheet" href="/style.css"><script src="/site.js" type="module"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4l8 8-8 8"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="m4 4 16 16M4 20 20 4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z" stroke-linejoin="round" fill="currentColor"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20"/></symbol>
+</svg>
+<header>
+<a class="brand" href="#overview"><img alt="" src="/mark.svg">AETHER</a>
+<nav id="nav"><a href="#overview" class="active" data-cn="概览">Overview</a><a href="#engineering" data-cn="工程">Engineering</a><a href="#journey" data-cn="旅程">Journey</a><a href="#operations" data-cn="班次">Departures</a><a href="#company" data-cn="关于">Company</a></nav>
+<div class="tools"><button id="locale" aria-label="Switch language 切换语言"><svg><use href="#globe"/></svg><span>EN</span></button>
+<button class="outline pass"><span data-cn="获取登舱证">Get boarding pass</span><svg class="ne"><use href="#arrow"/></svg></button>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><i></i><i></i></button></div>
+</header>
 <main>
-<header><b><svg viewBox="0 0 112 85" fill="currentColor" aria-hidden="true"><path d="M0 84 48 1V36L21 84 M112 84 64 1V36L91 84 M56 47 36 84H76"/></svg>AETHER ONE</b><small>2078 &nbsp; / &nbsp; CONCEPT FILM</small></header>
-<video controls playsinline preload="metadata" poster="poster.jpg" aria-label="AETHER ONE 太空电梯概念宣传片">
-<source src="AETHER-ONE.mp4" type="video/mp4">
-<track kind="subtitles" label="简体中文" srclang="zh-Hans" src="zh-Hans.vtt">
-</video>
-<footer>
-<div><em>Space is now a destination.</em><p>虚构未来工程概念宣传片 · 01:16 · 1080p60</p></div>
-<nav><a download href="AETHER-ONE.mp4">下载 MP4 ↓</a><a download href="zh-Hans.vtt">中文字幕 ↓</a><a href="https://github.com/reikaa0721/AETHER-ONE">GitHub ↗</a></nav>
-</footer>
-<small>Original score &nbsp; / &nbsp; Blue Meridian</small>
-<p><small>Earth textures adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</small></p>
+<section id="overview" data-shot="0">
+<div id="scene">
+<div class="layer orbit"><img class="earth" alt="" fetchpriority="high" src="/art/earth.webp"><img class="station" alt="" fetchpriority="high" src="/art/meridian.webp"></div>
+<div class="layer rise"><img alt="" class="dawn" src="/art/dawn.webp"><img alt="" class="car" src="/art/car.webp"></div>
+<div class="layer sea"><img alt="" class="zero" src="/art/zero.webp"></div>
+<canvas id="stars"></canvas></div>
+<div class="hero">
+<div class="kicker"><span></span>AETHER ONE</div>
+<h1><span data-cn="太空，从此">Space is now</span><br><span data-cn="触手可及。">a destination.</span></h1>
+<p data-cn="人类首座商业太空电梯。">The world’s first commercial space elevator.</p>
+<div class="actions"><button class="solid watch"><svg><use href="#play"/></svg><span data-cn="观看影片">Watch film</span><small>01:16</small></button>
+<a href="#engineering"><span data-cn="探索系统">Explore system</span><svg class="down"><use href="#arrow"/></svg></a></div>
+</div>
+<div class="heroFoot"><div class="slider"><button class="circle" id="prev" aria-label="Previous view"><svg class="prev"><use href="#arrow"/></svg></button>
+<button class="circle" id="next" aria-label="Next view"><svg><use href="#arrow"/></svg></button>
+<div class="counter"><span id="num">01</span><b></b>03</div>
+<span id="place" aria-live="polite">Meridian Station</span></div>
+<button id="sound" aria-pressed="false"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundText">Sound off</span></button></div>
+<audio id="bed" loop preload="none" src="/art/ambient.mp3"></audio>
+</section>
+<section id="engineering" class="pad">
+<div class="copy"><div class="kicker"><span></span><b data-cn="工程 · 交互模型">Engineering · 3D</b></div>
+<h2 data-cn="子午线站">Meridian Station</h2>
+<p data-cn="赤道上空 35,786 公里，缆带穿过这座环形枢纽，继续延伸至远端配重。">At 35,786 km above the equator, the tether passes through our orbital terminal and continues to a counterweight beyond it.</p>
+<div id="parts"><button data-cn="整站" class="picked">Station</button><button data-cn="环舱">Ring</button><button data-cn="太阳翼">Solar arrays</button><button data-cn="缆带">Tether</button></div>
+<div class="spec"><strong id="metric">35,786 km</strong><span id="detail"></span></div>
+</div>
+<div class="viewer"><div id="model"></div><div class="controls"><span data-cn="拖动旋转">Drag to rotate</span><button class="outline" id="explode" aria-pressed="false">Explode view</button><button class="circle" id="reset" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button></div></div>
+</section>
+<section id="journey" class="pad">
+<div class="kicker"><span></span><b data-cn="客舱体验">Passenger experience</b></div>
+<h2 data-cn="六天，抵达轨道。">Six days to orbit.</h2>
+<div id="trip">
+<figure><img alt="" src="art/zero.webp"></figure><figure id="window" hidden><img id="planet" alt="" src="art/planet.webp"><img id="glass" alt="" src="art/glass.webp"></figure><figure hidden><img alt="" loading="lazy" src="art/dawn.webp"><img class="arrival" alt="" loading="lazy" src="art/meridian.webp"></figure>
+<div class="triptext"><small id="day"></small><h3 id="tripTitle"></h3><p id="tripDetail"></p><div id="scrubber" hidden><label for="ride"><span data-cn="模拟上行">Simulate ascent</span><output id="reading"></output></label><input type="range" id="ride" min="0" max="144" step="0.25" value="54" aria-label="Hours into ascent"></div></div>
+<div class="stops"><button class="picked" data-cn="出发">Departure</button><button data-cn="上行">Ascent</button><button data-cn="抵达">Arrival</button></div></div>
+</section>
+<section id="operations" class="pad">
+<div class="kicker"><span></span><b data-cn="运行模拟 · 2078">Operations simulation · 2078</b></div>
+<h2 data-cn="下一班，飞往太空。">Next departures.</h2>
+<div class="board">
+<div id="tracker"><div class="online"><i></i><span data-cn="上行追踪">Tracking ascent</span><span id="service"></span></div><strong id="km">—</strong><span data-cn="当前高度 · 千米">Altitude in kilometers</span>
+<div class="progress"><i></i></div><div class="cities"><span>PZ0</span><span id="speed"></span><span>GEO</span></div></div>
+<div class="flights"><div class="cities"><b>Pacific Zero <svg><use href="#arrow"/></svg> Meridian</b><time>UTC</time></div><div id="rows"></div></div>
+</div>
+<p class="note" data-cn="班次与座位仅用于模拟。可生成专属纪念登舱证，无需注册。">Simulated services and seats. Create a personal souvenir pass without an account.</p>
+</section>
+<section id="company" class="pad">
+<div class="kicker"><span></span><b data-cn="关于 AETHER">About AETHER</b></div>
+<h2 data-cn="把轨道写进时刻表。">Orbit, on a timetable.</h2>
+<p data-cn="2078 年，AETHER 在太平洋赤道开设首条商业太空电梯航线。我们设计从海上基站到轨道枢纽的每一环，为旅客与货物提供昼夜运行的电力运输。">In 2078, AETHER opened the first commercial elevator route from the equatorial Pacific to geostationary orbit. We design the ports, climbers and orbital infrastructure that carry passengers and cargo around the clock, on electric power.</p>
+<button class="solid watch"><svg><use href="#play"/></svg><span data-cn="观看导演版">Watch director’s cut</span></button>
+</section>
 </main>
+<footer><div class="brand"><img src="/mark.svg" alt="">AETHER</div><p data-cn="虚构未来工程概念项目 · 2078">Fictional future engineering project · 2078</p>
+<a href="https://github.com/reikaa0721/AETHER-ONE">GitHub ↗</a><button id="credits" data-cn="制作信息">Credits</button><a href="#overview" aria-label="Back to top"><svg class="up"><use href="#arrow"/></svg></a></footer>
+<dialog id="cinema"><div class="dialogTop"><span>AETHER ONE &nbsp; / &nbsp; <b data-cn="导演版" id="cutName">Director’s cut</b></span><button class="close circle" aria-label="Close"><svg><use href="#exit"/></svg></button></div>
+<video controls playsinline preload="none" poster="poster.jpg" src="/Director.mp4"><track kind="subtitles" label="简体中文" srclang="zh-Hans" src="zh-Hans.vtt"></video>
+<div class="chapters"><button data-t="0" data-cn="引力">Gravity</button><button data-t="8" data-cn="揭晓">Reveal</button><button data-t="18" data-cn="工程">Engineering</button><button data-t="32" data-cn="运输">Transit</button><button data-t="46" data-cn="旅客">Passengers</button><button data-t="60" data-cn="轨道">Orbit</button></div>
+<div class="filmTools"><button id="switchCut" data-cn="切换到原版">Play original</button><a href="zh-Hans.vtt" download data-cn="简体中文字幕">中文 CC</a><a id="download" href="/Director.mp4" download data-cn="下载影片 ↓">Download MP4 ↓</a></div></dialog>
+<dialog id="booking"><div class="dialogTop"><div class="brand"><img src="mark.svg" alt="">AETHER</div><button class="close circle" aria-label="Close"><svg><use href="#exit"/></svg></button></div>
+<form><h3 data-cn="纪念登舱证">Boarding pass</h3><p data-cn="太平洋零号港 → 子午线站 · 六天">Pacific Zero → Meridian · 6 days</p>
+<label><span data-cn="班次 · UTC">Departure · UTC</span><select id="flight" required></select></label>
+<div class="pair"><label><span data-cn="名字或昵称">Name or alias</span><input id="alias" maxlength="32" required placeholder="A. Chen" autocomplete="off"></label><label><span data-cn="座位">Seat</span><select id="seat"></select></label></div>
+<div class="note" data-cn="虚构航程纪念品，不预订真实座位。姓名仅用于即时生成凭证，不存入数据库。">This souvenir is for a fictional journey. No seats are reserved. Your name is used to generate the pass and is not stored in a database.</div>
+<button type="submit" class="solid"><span data-cn="生成登舱证">Create pass</span><svg><use href="#arrow"/></svg></button><div role="alert" id="error"></div></form>
+<div id="issued" hidden><img id="ticket" alt="Boarding pass"><div class="filmTools"><button id="another" data-cn="再做一张">Create another</button><a download="AETHER.svg" id="save" class="solid" data-cn="下载 SVG ↓">Download SVG ↓</a></div></div></dialog>
+<dialog id="about"><div class="dialogTop"><b data-cn="制作信息">Credits</b><button class="close circle" aria-label="Close"><svg><use href="#exit"/></svg></button></div>
+<p data-cn="AETHER ONE 是一部虚构工程概念片。网站的日期、班次与飞行数据为模拟值。">AETHER ONE is a fictional engineering concept. Dates, services and telemetry are simulated.</p>
+<p>Original score · Blue Meridian<br>Earth textures adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>Inter · SIL Open Font License 1.1</p></dialog>
+</body>
 </html>
