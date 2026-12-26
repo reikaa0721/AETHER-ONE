@@ -135,6 +135,14 @@ def build():
                 box(loc(7.9,0),(.03,.165,.219),1,t)
                 box(loc(7.92,0),(.03,.142,.197),4,t)
                 box(loc(7.94,-.042),(.01,.007,.114),7,t)
+                # Paired grab rails with stanchions and recessed fasteners.
+                for side in [-1,1]:
+                    z=.165*side
+                    rod(loc(7.93,-.158,z),loc(7.93,.158,z),.006,2)
+                    for y in [-.15,0,.15]:
+                        rod(loc(7.86,y,z),loc(7.93,y,z),.009,1)
+                    for y in [-.29,-.215,.215,.29]:
+                        rod(loc(7.90,y,.103*side),loc(7.934,y,.103*side),.007,0)
                 # Luminous station insignia on the six docking locks.
                 for d in (-1,1):
                     box(loc(7.941,.012,.026*d),(.008,.083,.018),6,t,d*.53)
@@ -307,6 +315,18 @@ void main(){
     col+=gloss*sun*occlusion*((m==8?2.2:6.)*pow(reflection,m==8?125.:70.)+pow(reflection,12.)*.3);
     col+=env*(.016+fres*.29)*blue*(.15+smoothstep(.03,.16,-R.y));
     col+=env*pow(max(0.,dot(R,normalize(vec3(.9,.08,-.7)))),23.)*blue*.28;
+    // Reflected Earth limb on glass, anodised panels and the cell covers.
+    float arc=dot(R,normalize(vec3(-.44,-.75,.5)));
+    float horizon=exp(-abs(arc-.67)*64.);
+    vec3 ocean=vec3(.016,.065,.16)*smoothstep(.66,.74,arc);
+    col+=(ocean+vec3(.24,.47,.85)*horizon)*(gloss*.45+fres*.34);
+    if(m==5){
+        vec2 pane=uv*vec2(12.,17.5)+vec2(.3,.52);
+        float rail=grid(pane*vec2(3.,1.),.055);
+        float sill=smoothstep(.50,.80,fract(pane.y));
+        glow*=.68+.28*rail+.42*sill;
+        col+=vec3(.024,.05,.085)*(1.-rail);
+    }
     col+=glow;
     col=clamp((col*(2.54*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
     frag=vec4(pow(col,vec3(.4545)),1.);
@@ -366,10 +386,11 @@ class Hub:
         tx=ty=0.
         if t<16:
             u=(t-14)/2
-            az=1.86-.61*u
-            dist=13+2.5*u
+            u=1-(1-u)**1.75
+            az=1.94-.69*u
+            dist=12.8+5.95*u
             elev=.395+.16*u
-            roll=-.38+.25*u
+            roll=-.28+.25*u
             focus=(.5,0.,3.9-3.*u)
             focal=1.78
         elif t<32:
@@ -383,18 +404,21 @@ class Hub:
             focal=1.94
         elif t<60:
             u=(t-56)/4
-            az=1.45-.42*u
-            dist=25.-14.65*(1.-(1.-u)**1.37)
-            elev=-.195+.248*u
-            roll=-.083+.32*u
-            focus=(3.87*u,-.41+.54*u,1.42+5.25*u)
+            # Approach the forward lock on a tangent, braking before the insignia.
+            u=.24*u+.76*u*u*(3.-2.*u)
+            az=1.56-.515*u
+            dist=26.-16.05*(1.-(1.-u)**1.6)
+            elev=-.225+.234*u
+            roll=-.102+.148*u
+            focus=(3.95*u,-.41+.41*u,1.42+5.43*u)
             focal=2.26
         elif t<62:
             u=(t-60)/2
-            az=.87-.59*u
+            u=.58*u+.42*u*u*(3.-2.*u)
+            az=.92-.64*u
             dist=11.-1.7*u
             elev=-.26+.2*u
-            roll=-.52+.28*u
+            roll=-.27+.21*u
             focus=(11.36-2.2*u,-1.6,0)
             focal=1.75
         else:

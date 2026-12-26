@@ -66,7 +66,7 @@ Open http://127.0.0.1:3000. The assembly script reconstructs both screening mast
 
 * The director’s cut is [Director.mp4](https://aether-one-puce.vercel.app/Director.mp4). It adds animated fiber cross sections, part tracking, a day and night dial, orbital geometry and a revised brand reveal. The Python sources on main render this cut.
 * The [original](https://aether-one-puce.vercel.app/AETHER-ONE.mp4) stays at the launch URL. Its renderer is preserved at commit d7e406b.
-* The films share a timeline and subtitle track. Open the player to switch versions at the current time, jump to a chapter or download the selected file.
+* The cuts share a timeline with separate WebVTT captions. The current director’s cut includes a braking approach to the docking lock, a moving sunset over seat 04A and a redesigned boarding pass. The previous director’s master is preserved at 58f1550. Open the player to switch versions at the current time, jump to a chapter or download the selected file.
 
 ### Configuration
 

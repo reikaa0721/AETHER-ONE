@@ -356,9 +356,11 @@ def frame(t,w,h,anchors=None):
     sunslope=38
     if t<18:
         u=(t-12)*.5
-        yaw=64-47*u
+        # Carry the cable velocity into the shot and ease into a parallel track.
+        u=1-(1-u)**1.47
+        yaw=69-53*u
         elev=-40+58*u
-        dist=5.15+4.0*u
+        dist=4.9+4.65*u
         tilt=-22+13*u
         target[1]=2.3-2.88*u
         travel=t*12.

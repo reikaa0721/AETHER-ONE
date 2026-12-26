@@ -48,3 +48,21 @@
   #cinema .chapters{grid-template-columns:repeat(6,1fr)}
   #cinema .filmTools{display:flex}
 }
+
+/* Keep the post-screening action outside the film's final frame. */
+#cinema .screen{position:relative;isolation:isolate}
+#afterFilm{
+ position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;
+ justify-content:center;padding-left:7%;gap:clamp(12px,2vw,32px);
+ background:linear-gradient(90deg,#01050bf5,#040810aa 47%,transparent 83%),url(/art/window.webp) center / cover;
+ animation:fade .65s var(--ease);
+}
+#afterFilm h3{font-size:clamp(24px,4vw,76px)}
+#afterFilm .choices{display:flex;align-items:center;gap:26px}
+#replay svg{width:13px}
+@media (max-width:660px),(max-height:510px){
+ #afterFilm .choices{gap:16px}
+ #afterFilm .kicker{font-size:9px;letter-spacing:.14em}
+ #afterFilm button{height:36px;font-size:12px;gap:6px}
+ #afterFilm .solid{padding-inline:14px}
+}

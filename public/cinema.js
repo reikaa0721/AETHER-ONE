@@ -92,7 +92,18 @@ export function installCinema({tr,bed,video,cinema,el,all,resume}) {
   const start=()=>video.play().catch(err=>{
     if(err.name==='NotAllowedError')notify(tr('Press play to begin','点击播放开始观看'))
   })
+  const outro=el('afterFilm')
+  video.addEventListener('ended',()=>{
+    if(cinema.open)outro.hidden=false
+  })
+  video.addEventListener('play',()=>outro.hidden=true)
+  el('replay').onclick=()=>seek(0,true)
+  el('fromFilm').onclick=()=>{
+    cinema.close()
+    document.querySelector('.pass').click()
+  }
   function seek(t,autoplay){
+    outro.hidden=true
     pending=video.readyState?null:t
     video.currentTime=t
     progress()
@@ -100,6 +111,8 @@ export function installCinema({tr,bed,video,cinema,el,all,resume}) {
   }
   function changeCut(useOriginal,t,autoplay){
     original=useOriginal
+    const captionsPath=original?'/original.zh-Hans.vtt':'/zh-Hans.vtt'
+    video.querySelector('track').src=ccDownload.href=captionsPath
     retry.hidden=true
     const src=original?'/AETHER-ONE.mp4':'/Director.mp4'
     if(!video.src.endsWith(src)||video.error){
@@ -149,6 +162,7 @@ export function installCinema({tr,bed,video,cinema,el,all,resume}) {
   const url=new URL(location.href),cut=url.searchParams.get('film')
   let deep=['director','original'].includes(cut)
   cinema.onclose=()=>{
+    outro.hidden=true
     video.pause()
     link.hidden=true
     feedback.textContent=''

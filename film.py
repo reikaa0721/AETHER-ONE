@@ -10,11 +10,11 @@ def frame(t,w,h):
   from passage import opening
   a=opening(t,w,h)
  elif t<14:
-  u=t-12
+  u=2*(1-(1-(t-12)*.5)**1.47)
   a=earth(w,h,(790,2180,1860,-110,-37,-.5,.86,-.15,.94),-30*u,-67+170*u,1.05-u*.09,-10-6*u)
   over(a,model('climb',t,w,h))
  elif t<16:
-  a=earth(w,h,(1470,810,448,106,2,-1,.5,.12,1.03),110-154*(t-14),0,1,-7)
+  a=earth(w,h,(1470,810,448,106,2,-1,.5,.12,1.03),110-308*(1-(1-(t-14)*.5)**1.75),0,1,-7)
   over(a,model('hub',t,w,h))
  elif t<18:
   a=np.zeros((h,w,3),np.uint8)
@@ -49,9 +49,8 @@ def frame(t,w,h):
   txt(a,'100%',130,538+60*(1-ease(u/.76)),201,510,s(u/.31))
   txt(a,'Electric',137,654+55*(1-ease((u-.18)/.71)),105,320,s((u-.15)/.46),ice)
  elif t<56:
-  u=(t-50)/6;z=2.43-1.71*(1-(1-u)**1.62)
-  a=earth(w,h,(960,540,474,142,9,-.9,.3,.39,.982),235-135*u,399*(1-u)**3-15,z,-24+17*u)
-  over(a,model('cabin',t,w,h))
+  from passenger import window
+  a=window(t,w,h)
  elif t<62:
   u=t-56
   if t<60:a=earth(w,h,(365,775,313,29,8,.61,.36,-.42,1.13),200-165*u,80+18*u,1.12,6)

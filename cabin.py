@@ -199,6 +199,7 @@ def layers(w,h):
 def frame(t,w,h):
     shell,chair,soft,reflection,k=layers(w,h)
     p=np.clip((t-50)/6,0.,1.)
+    p=.42*p+.58*p*p*(3-2*p)
     # A slow travelling camera. The foreground follows an inverse
     # depth trajectory. Shift focus away from the seat as it passes.
     s=(w/1920)*(.99+.355*p+.047*p*(1-p))

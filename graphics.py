@@ -58,6 +58,12 @@ def pass_art():
  yy,xx=np.ogrid[0:1080,0:1920]
  a[:]=np.uint8(np.minimum(255,((xx/1920-.3)**2+yy/1300)[...,None]*[-48,-34,-24]+[253,255,255]))
  ink=(10,20,36);blue=(42,82,145)
+ # Fine security-print ellipses and a satin titanium stub.
+ for i in range(42):
+  cv.ellipse(a,(1520,540),(300+8*i,430+6*i),-26,97,263,(207,219,229),1,cv.LINE_AA)
+ a[:,1480:]=cv.multiply(a[:,1480:],(.84,.89,.94,1))
+ for i in range(9):
+  line(a,[(1525+i*6,1000),(1675+i*6,1000)],(141,165,184),1)
  logo(a,139,134,91,ink)
  txt(a,'AETHER ONE',222,158,59,640,1,ink,8)
  txt(a,'BOARDING PASS',1810,156,38,540,1,ink,6,1)
@@ -87,30 +93,40 @@ def pass_art():
   for y in (66,1013):cv.circle(m,(x,y),66,255,-1,cv.LINE_AA)
  for y in (0,1080):cv.circle(m,(1480,y),37,0,-1,cv.LINE_AA)
  return np.dstack([a,m])
+@cache(1)
+def boarding_view(w,h):
+ from passenger import window
+ return window(50,w,h)
+@cache(1)
+def brushed_metal():
+ return np.arange(1920,dtype=np.int32)[None,:]+np.int32(np.arange(1080)[:,None]*.32)
 def ticket(t,w,h):
  a=earth(w,h,(1100,2430,1660,84,-34,-.56,.4,-.67,.94),-36*t,50-51*t,1,8-3*t)
  a=cv.GaussianBlur(cv.resize(a,(w//4,h//4)),(11,11),2.5)
  a=cv.resize(a,(w,h))
- s0=ease(t/1.28);z=.63+.018*t+.66*(1-s0)-.06*s((t-3.43)/.55)
+ s0=s(t/1.04);z=.604+.089*s(t/3.4)+.57*(1-s0)-.06*s((t-3.43)/.55)
  ax=.62*(1-s0)-.081+sin(t*1.3)*.07
  ay=-.77*(1-s0)+.21-.088*t
- card=pass_art()
+ card=pass_art().copy()
+ # A narrow moving specular band follows the changing yaw of the card.
+ if .3<t<3.4:
+  spec=np.exp(-((np.arange(2300)-(t-.72)*1000)/155)**2)
+  band=np.uint8(spec[:,None]*[16,20,24,0])
+  cv.add(card,band[brushed_metal()],card)
  src=np.float32([[0,0],[1920,0],[1920,1080],[0,1080]])
  x,y=(src-[960,540]).T
  f=2600/(2600+sin(ay)*x+sin(ax)*y)
- p=np.stack([(x*cos(ay)-y*ax*.09)*z*f+960,(y*cos(ax)+x*ay*.21)*z*f+531+850*(1-s0)+1250*s((t-3.43)/.60)],1)
+ p=np.stack([(x*cos(ay)-y*ax*.09)*z*f+960,(y*cos(ax)+x*ay*.21)*z*f+531+1330*(1-s0)+1250*s((t-3.43)/.60)],1)
  m=cv.getPerspectiveTransform(src,np.float32(p*w/1920))
  b=cv.warpPerspective(card,m,(w,h))
  if t>3.49:
   b=cv.blur(b,(1,1+int(38*s((t-3.49)/.44))))
  if t>3.48:
-  from cabin import frame
-  c=earth(w,h,(960,540,474,142,9,-.9,.3,.39,.982),235,384,2.43,-24)
-  over(c,frame(50,w,h))
+  c=boarding_view(w,h)
   q=s((t-3.48)/.52)
   cv.addWeighted(a,1-q,c,q,0,a)
  over(a,b)
- flare(a,*p[1],.7,size=640)
+ flare(a,*p[1],.13+.52*exp(-((t-2.69)/.31)**2),size=580)
  return a
 def graphics(t,w,h):
  if t<36:
